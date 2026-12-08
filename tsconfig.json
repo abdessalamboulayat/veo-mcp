@@ -3,13 +3,11 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "sourceMap": true,
-    "outDir": "dist",
     "strict": true,
+    "noUncheckedIndexedAccess": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "allowJs": false,
+    "noEmit": true
   },
-  "include": ["src/**/*"]
+  "include": ["src", "test"]
 }
