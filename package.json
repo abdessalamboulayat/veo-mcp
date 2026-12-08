@@ -1,0 +1,17 @@
+{
+  "name": "veo-mcp",
+  "version": "1.0.0",
+  "description": "Veo MCP",
+  "keywords": [
+    "Veo",
+    "MCP",
+    "AI"
+  ],
+  "license": "ISC",
+  "author": "Abdessalam BOULAYAT",
+  "type": "commonjs",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
