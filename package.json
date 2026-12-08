@@ -2,13 +2,26 @@
   "name": "veo-mcp",
   "version": "0.1.0",
   "description": "Reliable MCP server for Google Veo video generation: persistent async jobs, retries, and budget guards",
-  "keywords": ["veo", "mcp", "model-context-protocol", "video-generation", "gemini", "ai"],
+  "keywords": [
+    "veo",
+    "mcp",
+    "model-context-protocol",
+    "video-generation",
+    "gemini",
+    "ai"
+  ],
   "license": "MIT",
   "author": "Abdessalam BOULAYAT",
   "type": "module",
-  "bin": { "veo-mcp": "dist/index.js" },
-  "files": ["dist"],
-  "engines": { "node": ">=20"},
+  "bin": {
+    "veo-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsup src/index.ts --format esm --clean",
     "dev": "tsup src/index.ts --format esm --watch",
@@ -32,6 +45,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
+    "tsup": "^9.0.0",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   }
