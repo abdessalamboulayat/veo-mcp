@@ -1,5 +1,7 @@
 import Database from 'better-sqlite3';
 import type { GenerateVideoRequest } from '../veo/models.js';
+import { number } from 'zod';
+import { assertWithinBudget, BudgetLimits, Spend } from '../budget/guard.js';
 
 export type ExecutionStatus = 'submitting' | 'running' | 'downloading' | 'completed' | 'failed' | 'cancelled' | 'needs_review';
 
@@ -66,7 +68,8 @@ export class JobStore {
     key: string,
     request: GenerateVideoRequest,
     model: string,
-    estimatedCostUsd = 0,
+    estimatedCostUsd: number,
+    limits: BudgetLimits,
   ): { executionId: number; created: boolean } {
     return this.db.transaction(() => {
       const existing = this.db.prepare('SELECT id FROM job_instance WHERE idempotency_key = ?').get(key) as
@@ -78,6 +81,8 @@ export class JobStore {
           .get(existing.id) as { id: number };
         return { executionId: latest.id, created: false };
       }
+
+      if (limits) assertWithinBudget(estimatedCostUsd, this.spendSummary(), limits);
 
       const now = new Date().toISOString();
       const instance = this.db
@@ -97,6 +102,28 @@ export class JobStore {
 
       return { executionId: Number(execution.lastInsertRowid), created: true };
     })();
+  }
+
+  spendSummary(now = new Date()): Spend {
+    const y = now.getUTCFullYear(),
+      m = now.getUTCMonth(),
+      d = now.getUTCDate();
+    return {
+      todayUsd: this.spentSince(new Date(Date.UTC(y, m, d)).toISOString()),
+      monthUsd: this.spentSince(new Date(Date.UTC(y, m, 1)).toISOString()),
+    };
+  }
+
+  private spentSince(isoStart: string): number {
+    const row = this.db
+      .prepare(
+        `SELECT COALESCE(SUM(estimated_cost_usd), 0) AS total
+       FROM job_execution
+       WHERE created_at >= ?
+         AND NOT (status = 'failed' AND operation_id IS NULL)`,
+      )
+      .get(isoStart) as { total: number };
+    return row.total;
   }
 
   markRunning(executionId: number, operationId: string): boolean {

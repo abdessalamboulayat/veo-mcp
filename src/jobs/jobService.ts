@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { generateVideoSchema } from '../veo/models.js';
 import type { VideoGenerationClient } from '../veo/videoGenerationClient.js';
 import type { JobStore } from './store.js';
+import { estimateCostUsd } from '../budget/pricing.js';
+import { BudgetLimits, budgetViolation } from '../budget/guard.js';
 
 /** True only when the provider clearly rejected the request, so nothing was billed. */
 function classifyRejection(err: unknown): { reason: string; retryable: boolean } | null {
@@ -13,19 +15,26 @@ function classifyRejection(err: unknown): { reason: string; retryable: boolean }
   return null; // 5xx and 408: ambiguous
 }
 
+export interface JobServiceOptions {
+  limits: BudgetLimits;
+  priceOverrideUsdPerSecond?: number;
+}
+
 export class JobService {
   constructor(
     private readonly store: JobStore,
     private readonly client: VideoGenerationClient,
     private readonly model: string,
+    private readonly options: JobServiceOptions,
   ) {}
 
   async generateVideo(input: unknown) {
     const { requestId, ...request } = generateVideoSchema.parse(input);
     const key = requestId ?? randomUUID();
+    const cost = estimateCostUsd(this.model, request, this.options.priceOverrideUsdPerSecond);
 
-    const { executionId, created } = this.store.createJob(key, request, this.model);
-    if (!created) return this.store.getJobStatus(key); // duplicate: never resubmit
+    const { executionId, created } = this.store.createJob(key, request, this.model, cost, this.options.limits);
+    if (!created) return this.store.getJobStatus(key);
 
     try {
       const { name } = await this.client.submit(request);
@@ -42,6 +51,24 @@ export class JobService {
       }
     }
     return this.store.getJobStatus(key);
+  }
+
+  estimate(input: unknown) {
+    const { requestId: _ignored, ...request } = generateVideoSchema.parse(input);
+    const cost = estimateCostUsd(this.model, request, this.options.priceOverrideUsdPerSecond);
+    const spent = this.store.spendSummary();
+    const { limits } = this.options;
+    const reason = budgetViolation(cost, spent, limits);
+    return {
+      model: this.model,
+      estimatedCostUsd: cost,
+      allowed: reason === null,
+      reason,
+      remainingUsd: {
+        today: Math.max(0, limits.dailyUsd - spent.todayUsd),
+        month: Math.max(0, limits.monthlyUsd - spent.monthUsd),
+      },
+    };
   }
 
   getJob(jobId: string) {
