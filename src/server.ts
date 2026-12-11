@@ -38,6 +38,23 @@ export function createServer(service: JobService): McpServer {
   );
 
   server.registerTool(
+    'estimate_cost',
+    {
+      description:
+        'Estimates the cost of a video generation and says whether it fits the configured ' +
+        'budget. Free: never calls the paid API and creates no job.',
+      inputSchema: generateVideoShape,
+    },
+    async (args) => {
+      try {
+        return asText(service.estimate(args));
+      } catch (err) {
+        return asText({ error: err instanceof Error ? err.message : String(err) }, true);
+      }
+    },
+  );
+
+  server.registerTool(
     'get_job_status',
     {
       description: 'Returns the current status of a video generation job.',
