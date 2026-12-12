@@ -6,11 +6,11 @@ An [MCP](https://modelcontextprotocol.io) server that lets AI agents generate vi
 
 A naive "generate video" tool has three problems when an agent drives it:
 
-| Problem | What goes wrong | How veo-mcp handles it |
-|---|---|---|
+| Problem               | What goes wrong                                                                    | How veo-mcp handles it                                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Long-running jobs** | A render takes minutes. A blocking tool call times out, and a crash loses the job. | `generate_video` returns a job ID immediately. Jobs are stored in SQLite and a background poller finishes them, including after a restart. |
-| **Real money** | Veo bills per second of output. A looping agent can burn a budget fast. | Every job gets a cost estimate. Per-job, daily and monthly caps are enforced before anything is submitted. |
-| **Retries** | A timed-out request may have been accepted. Retrying blindly means paying twice. | Requests carry an idempotency key, and ambiguous submissions are flagged for review instead of resubmitted. |
+| **Real money**        | Veo bills per second of output. A looping agent can burn a budget fast.            | Every job gets a cost estimate. Per-job, daily and monthly caps are enforced before anything is submitted.                                 |
+| **Retries**           | A timed-out request may have been accepted. Retrying blindly means paying twice.   | Requests carry an idempotency key, and ambiguous submissions are flagged for review instead of resubmitted.                                |
 
 ## Status
 
@@ -80,21 +80,21 @@ Open **Settings → Developer → Edit Config**, add the entry inside the `mcpSe
 
 ## Tools
 
-| Tool | Cost | Purpose |
-|---|---|---|
-| `generate_video` | **Paid** | Starts a generation and returns a job ID immediately. |
-| `get_job_status` | Free | Returns the current state of a job. |
-| `estimate_cost` | Free | Dry run: price of a request and whether the budget allows it. Creates no job. |
+| Tool             | Cost     | Purpose                                                                       |
+| ---------------- | -------- | ----------------------------------------------------------------------------- |
+| `generate_video` | **Paid** | Starts a generation and returns a job ID immediately.                         |
+| `get_job_status` | Free     | Returns the current state of a job.                                           |
+| `estimate_cost`  | Free     | Dry run: price of a request and whether the budget allows it. Creates no job. |
 
 ### `generate_video` / `estimate_cost` input
 
-| Field | Type | Default | Notes |
-|---|---|---|---|
-| `prompt` | string | required | Description of the video. |
-| `aspectRatio` | `"16:9"` \| `"9:16"` | `"16:9"` | |
-| `resolution` | `"720p"` \| `"1080p"` \| `"4k"` | `"720p"` | Not every model supports every resolution. |
-| `durationSeconds` | `4` \| `6` \| `8` | `8` | **1080p and 4k require 8 seconds.** |
-| `requestId` | string (optional) | generated | Reuse the same value when retrying a request so it is never billed twice. |
+| Field             | Type                            | Default   | Notes                                                                     |
+| ----------------- | ------------------------------- | --------- | ------------------------------------------------------------------------- |
+| `prompt`          | string                          | required  | Description of the video.                                                 |
+| `aspectRatio`     | `"16:9"` \| `"9:16"`            | `"16:9"`  |                                                                           |
+| `resolution`      | `"720p"` \| `"1080p"` \| `"4k"` | `"720p"`  | Not every model supports every resolution.                                |
+| `durationSeconds` | `4` \| `6` \| `8`               | `8`       | **1080p and 4k require 8 seconds.**                                       |
+| `requestId`       | string (optional)               | generated | Reuse the same value when retrying a request so it is never billed twice. |
 
 The model is **server configuration** (`VEO_MODEL`), not a tool argument. An agent cannot switch itself to a more expensive model.
 
@@ -134,31 +134,31 @@ Example `estimate_cost` result:
 
 ### Job states
 
-| Status | Meaning |
-|---|---|
-| `submitting` | Recorded locally, request being sent to Veo. |
-| `running` | Accepted by Veo, rendering. |
-| `downloading` | Render finished, saving the file. |
-| `completed` | File saved; `outputPath` is set. |
-| `failed` | Rejected or failed. `errorReason` explains, and `retryable` says whether trying again makes sense. |
+| Status         | Meaning                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `submitting`   | Recorded locally, request being sent to Veo.                                                                  |
+| `running`      | Accepted by Veo, rendering.                                                                                   |
+| `downloading`  | Render finished, saving the file.                                                                             |
+| `completed`    | File saved; `outputPath` is set.                                                                              |
+| `failed`       | Rejected or failed. `errorReason` explains, and `retryable` says whether trying again makes sense.            |
 | `needs_review` | The submission outcome is unknown and it may have been billed. See [Reliability design](#reliability-design). |
-| `cancelled` | Reserved for future use. |
+| `cancelled`    | Reserved for future use.                                                                                      |
 
 ## Configuration
 
 Only `GEMINI_API_KEY` is required, and only outside mock mode. Everything else has a default.
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `GEMINI_API_KEY` | none | Gemini API key. Required unless `VEO_MOCK=1`. |
-| `VEO_DATA_DIR` | `./veo-data` | Where `jobs.db` and `outputs/` live. Use an absolute path. |
-| `VEO_MODEL` | `veo-3.1-generate-preview` | Veo model ID. |
-| `VEO_MOCK` | off | `1` uses the free mock client. |
-| `VEO_NO_SPEND` | off | `1` hides `generate_video`. Same as the `--no-spend` argument. |
-| `VEO_MAX_COST_PER_JOB_USD` | `4` | Cap on one job's estimated cost. |
-| `VEO_DAILY_BUDGET_USD` | `5` | Daily cap (UTC day). |
-| `VEO_MONTHLY_BUDGET_USD` | `20` | Monthly cap (UTC month). |
-| `VEO_PRICE_PER_SECOND_USD` | none | Overrides the built-in price table. Needed for models not in it. |
+| Variable                   | Default                    | Purpose                                                          |
+| -------------------------- | -------------------------- | ---------------------------------------------------------------- |
+| `GEMINI_API_KEY`           | none                       | Gemini API key. Required unless `VEO_MOCK=1`.                    |
+| `VEO_DATA_DIR`             | `./veo-data`               | Where `jobs.db` and `outputs/` live. Use an absolute path.       |
+| `VEO_MODEL`                | `veo-3.1-generate-preview` | Veo model ID.                                                    |
+| `VEO_MOCK`                 | off                        | `1` uses the free mock client.                                   |
+| `VEO_NO_SPEND`             | off                        | `1` hides `generate_video`. Same as the `--no-spend` argument.   |
+| `VEO_MAX_COST_PER_JOB_USD` | `4`                        | Cap on one job's estimated cost.                                 |
+| `VEO_DAILY_BUDGET_USD`     | `5`                        | Daily cap (UTC day).                                             |
+| `VEO_MONTHLY_BUDGET_USD`   | `20`                       | Monthly cap (UTC month).                                         |
+| `VEO_PRICE_PER_SECOND_USD` | none                       | Overrides the built-in price table. Needed for models not in it. |
 
 Invalid values (for example a non-numeric budget) stop the server at startup with a clear error.
 
@@ -177,13 +177,13 @@ Start the server with `--no-spend` (or `VEO_NO_SPEND=1`) and `generate_video` is
 - **Estimates** are `price per second × duration`, from a built-in price table keyed by model and resolution.
 - **Fail closed.** An unknown model or an unsupported resolution is an error, never a guess. Set `VEO_PRICE_PER_SECOND_USD` to use a model that is not in the table.
 - **Checked atomically.** The budget check and the job insert happen in the same database transaction, so two simultaneous calls cannot both slip under the cap.
-- **What counts as spent.** Every job counts at its estimated cost, except requests that Veo rejected at submission and never started. Jobs that failed *after* Veo started them, and jobs in `needs_review`, still count, because billing for those is not certain. The guard errs toward over-counting.
+- **What counts as spent.** Every job counts at its estimated cost, except requests that Veo rejected at submission and never started. Jobs that failed _after_ Veo started them, and jobs in `needs_review`, still count, because billing for those is not certain. The guard errs toward over-counting.
 - **Windows are UTC.** The daily and monthly budgets reset at midnight UTC, not local time.
 - **Prices change.** The built-in table was compiled from public summaries of Google's pricing and may be out of date. Check [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing) and use `VEO_PRICE_PER_SECOND_USD` if it differs. Estimates are estimates: your Google Cloud bill is the source of truth.
 
 ## Reliability design
 
-**Durable jobs.** Each job is a row in SQLite, written *before* the paid call is made. A background poller picks up every `running` or `downloading` job on startup, so a restart or crash does not lose work.
+**Durable jobs.** Each job is a row in SQLite, written _before_ the paid call is made. A background poller picks up every `running` or `downloading` job on startup, so a restart or crash does not lose work.
 
 **Idempotency.** `requestId` is stored as a unique key. Sending the same one again returns the existing job and never calls Veo a second time. Without one, the server generates a key, which protects its own internal retries but not an agent that simply calls the tool twice. Tell agents to reuse a `requestId` when retrying.
 
@@ -271,13 +271,13 @@ npm install
 npm run build
 ```
 
-| Script | Purpose |
-|---|---|
-| `npm run build` | Bundle to `dist/` |
-| `npm run dev` | Rebuild on change |
-| `npm test` | Run the test suite (Vitest) |
-| `npm run typecheck` | TypeScript check, no output |
-| `npm run lint` / `npm run format:check` | ESLint and Prettier |
+| Script                                  | Purpose                     |
+| --------------------------------------- | --------------------------- |
+| `npm run build`                         | Bundle to `dist/`           |
+| `npm run dev`                           | Rebuild on change           |
+| `npm test`                              | Run the test suite (Vitest) |
+| `npm run typecheck`                     | TypeScript check, no output |
+| `npm run lint` / `npm run format:check` | ESLint and Prettier         |
 
 Tests use an in-memory SQLite database and a fake client, so they never touch the network or cost anything. Run the server against the mock with `VEO_MOCK=1`. Note that mock mode still applies the budget guard using the real price table, so a demo can hit the daily cap; raise the limits if that gets in the way.
 
