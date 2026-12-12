@@ -1,6 +1,6 @@
 import { mkdir, rename, stat } from 'node:fs/promises';
 import { GenerateVideosOperation, GoogleGenAI, Video } from '@google/genai';
-import { GenerateVideoRequest, OperationStatus } from './models.js';
+import { GenerateVideoRequest, OperationStatus } from '../models.js';
 import { VideoGenerationClient } from './videoGenerationClient.js';
 import { dirname } from 'node:path';
 

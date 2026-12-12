@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z, ZodError } from 'zod';
-import { generateVideoShape } from './veo/models.js';
+import { generateVideoShape } from './models.js';
 import type { JobService } from './jobs/jobService.js';
 
 const asText = (value: unknown, isError = false) => ({

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BudgetExceededError } from '../../src/budget/guard.js';
 import { JobStore } from '../../src/jobs/store.js';
-import type { GenerateVideoRequest } from '../../src/veo/models.js';
+import type { GenerateVideoRequest } from '../../src/models.js';
 
 const MODEL = 'veo-3.1-fast-generate-preview';
 const limits = { perJobUsd: 4, dailyUsd: 5, monthlyUsd: 20 };

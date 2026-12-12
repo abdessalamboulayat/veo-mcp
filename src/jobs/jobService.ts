@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { generateVideoSchema } from '../veo/models.js';
+import { generateVideoSchema } from '../models.js';
 import type { VideoGenerationClient } from '../veo/videoGenerationClient.js';
 import type { JobStore } from './store.js';
 import { estimateCostUsd } from '../budget/pricing.js';

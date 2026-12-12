@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import type { GenerateVideoRequest } from '../veo/models.js';
+import type { GenerateVideoRequest } from '../models.js';
 import { assertWithinBudget, BudgetLimits, Spend } from '../budget/guard.js';
 
 export type ExecutionStatus = 'submitting' | 'running' | 'downloading' | 'completed' | 'failed' | 'cancelled' | 'needs_review';

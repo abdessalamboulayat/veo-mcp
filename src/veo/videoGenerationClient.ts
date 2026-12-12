@@ -1,4 +1,4 @@
-import { GenerateVideoRequest, OperationStatus } from './models.js';
+import { GenerateVideoRequest, OperationStatus } from '../models.js';
 
 export interface VideoGenerationClient {
   submit(generateVideoRequest: GenerateVideoRequest): Promise<{ name: string }>;

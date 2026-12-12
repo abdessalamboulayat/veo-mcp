@@ -1,4 +1,4 @@
-import type { GenerateVideoRequest } from '../veo/models.js';
+import type { GenerateVideoRequest } from '../models.js';
 
 type Resolution = GenerateVideoRequest['resolution'];
 

@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { GenerateVideoRequest, OperationStatus } from './models.js';
+import type { GenerateVideoRequest, OperationStatus } from '../models.js';
 import type { VideoGenerationClient } from './videoGenerationClient.js';
 
 export interface MockOptions {
