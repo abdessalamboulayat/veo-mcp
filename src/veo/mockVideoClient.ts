@@ -14,10 +14,10 @@ export class MockVideoClient implements VideoGenerationClient {
 
   constructor(private readonly options: MockOptions = {}) {}
 
-  async submit(_request: GenerateVideoRequest): Promise<{ operationId: string }> {
+  async submit(_request: GenerateVideoRequest): Promise<{ name: string }> {
     const operationId = `mock-operation-${++this.counter}`;
     this.polls.set(operationId, 0);
-    return { operationId };
+    return { name: operationId };
   }
 
   async getStatus(operationId: string): Promise<OperationStatus> {

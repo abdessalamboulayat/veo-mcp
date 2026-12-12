@@ -11,7 +11,6 @@ const request: GenerateVideoRequest = {
   resolution: '720p',
   durationSeconds: 8,
   requestId: undefined,
-  model: 'veo-3.1-fast-generate-preview',
 };
 
 describe('JobStore', () => {

@@ -4,6 +4,7 @@ import type { VideoGenerationClient } from '../veo/videoGenerationClient.js';
 import type { JobStore } from './store.js';
 import { estimateCostUsd } from '../budget/pricing.js';
 import { BudgetLimits, budgetViolation } from '../budget/guard.js';
+import { MockVideoClient } from '../veo/mockVideoClient.js';
 
 /** True only when the provider clearly rejected the request, so nothing was billed. */
 function classifyRejection(err: unknown): { reason: string; retryable: boolean } | null {
@@ -23,7 +24,7 @@ export interface JobServiceOptions {
 export class JobService {
   constructor(
     private readonly store: JobStore,
-    private readonly client: VideoGenerationClient,
+    private readonly client: VideoGenerationClient | MockVideoClient,
     private readonly model: string,
     private readonly options: JobServiceOptions,
   ) {}

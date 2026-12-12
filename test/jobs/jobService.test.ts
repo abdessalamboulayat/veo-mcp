@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { BudgetExceededError } from '../../src/budget/guard.js';
 import { UnknownPriceError } from '../../src/budget/pricing.js';
 import { JobService } from '../../src/jobs/jobService.js';
@@ -10,7 +10,7 @@ const limits = { perJobUsd: 4, dailyUsd: 5, monthlyUsd: 20 };
 
 describe('JobService', () => {
   let store: JobStore;
-  let submit: ReturnType<typeof vi.fn>;
+  let submit: Mock<VideoGenerationClient['submit']>;
   let service: JobService;
 
   const build = (model = MODEL, lim = limits) => {
@@ -41,7 +41,6 @@ describe('JobService', () => {
         aspectRatio: '16:9',
         resolution: '720p',
         durationSeconds: 8,
-        model: "veo-3.1-generate-preview"
       });
     });
 

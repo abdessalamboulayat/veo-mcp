@@ -24,7 +24,6 @@ export const generateVideoShape = {
     .max(100)
     .optional()
     .describe('Reuse the same value when retrying this exact request, to avoid duplicate paid generations'),
-  model: z.enum(VEO_MODELS).default('veo-3.1-generate-preview'),
 };
 
 export const generateVideoSchema = z.object(generateVideoShape).refine((v) => v.resolution === '720p' || v.durationSeconds == 8, {
@@ -36,7 +35,7 @@ export type GenerateVideoRequest = z.infer<typeof generateVideoSchema>;
 
 export type OperationStatus =
   | { state: 'running' }
-  | { state: 'succeded'; videoUri: string | undefined }
+  | { state: 'succeeded'; videoUri: string | undefined }
   | { state: 'failed'; reason: string; retryable: boolean };
 
 export interface jobInstance {

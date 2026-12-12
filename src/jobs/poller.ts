@@ -2,6 +2,7 @@ import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { VideoGenerationClient } from '../veo/videoGenerationClient.js';
 import type { JobStore } from './store.js';
+import { MockVideoClient } from '../veo/mockVideoClient.js';
 
 type ActiveExecution = ReturnType<JobStore['listActive']>[number];
 
@@ -22,7 +23,7 @@ export class JobPoller {
 
   constructor(
     private readonly store: JobStore,
-    private readonly client: VideoGenerationClient,
+    private readonly client: VideoGenerationClient | MockVideoClient,
     options: PollerOptions,
   ) {
     this.outputDir = options.outputDir;

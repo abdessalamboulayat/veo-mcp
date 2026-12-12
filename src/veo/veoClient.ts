@@ -56,7 +56,7 @@ export class VeoClient implements VideoGenerationClient {
       };
     }
 
-    return { state: 'succeded', videoUri };
+    return { state: 'succeeded', videoUri };
   }
 
   async download(videoUri: string, destPath: string): Promise<void> {
