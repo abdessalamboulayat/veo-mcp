@@ -55,7 +55,8 @@ export class JobService {
   }
 
   estimate(input: unknown) {
-    const { requestId: _ignored, ...request } = generateVideoSchema.parse(input);
+    const { requestId, ...request } = generateVideoSchema.parse(input);
+    void requestId;
     const cost = estimateCostUsd(this.model, request, this.options.priceOverrideUsdPerSecond);
     const spent = this.store.spendSummary();
     const { limits } = this.options;

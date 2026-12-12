@@ -29,7 +29,7 @@ export class VeoClient implements VideoGenerationClient {
   }
 
   async getStatus(name: string): Promise<OperationStatus> {
-    let operation = new GenerateVideosOperation();
+    const operation = new GenerateVideosOperation();
     operation.name = name;
 
     const op = await this.ai.operations.getVideosOperation({ operation: operation });

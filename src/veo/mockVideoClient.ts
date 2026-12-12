@@ -15,6 +15,7 @@ export class MockVideoClient implements VideoGenerationClient {
   constructor(private readonly options: MockOptions = {}) {}
 
   async submit(_request: GenerateVideoRequest): Promise<{ name: string }> {
+    void _request;
     const operationId = `mock-operation-${++this.counter}`;
     this.polls.set(operationId, 0);
     return { name: operationId };

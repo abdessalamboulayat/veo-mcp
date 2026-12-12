@@ -1,5 +1,5 @@
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { describe, it, expect, vi, beforeEach, assert, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { GoogleGenAI } from '@google/genai';
 import { VeoClient } from '../../src/veo/veoClient.js';
 import { join } from 'node:path';
